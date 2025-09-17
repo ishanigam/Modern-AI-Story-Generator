@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test</title>
+</head>
+<body>
+    <h1>Debug Test</h1>
+    <div id="console-output"></div>
+    
+    <script>
+        // Capture console errors
+        const originalError = console.error;
+        const originalLog = console.log;
+        const output = document.getElementById('console-output');
+        
+        console.error = function(...args) {
+            output.innerHTML += '<div style="color: red;">ERROR: ' + args.join(' ') + '</div>';
+            originalError.apply(console, args);
+        };
+        
+        console.log = function(...args) {
+            output.innerHTML += '<div>LOG: ' + args.join(' ') + '</div>';
+            originalLog.apply(console, args);
+        };
+        
+        // Test if the main script loads without errors
+        try {
+            console.log('Loading main script...');
+            const script = document.createElement('script');
+            script.src = 'script.js';
+            script.onload = function() {
+                console.log('Script loaded successfully');
+                // Test if StoryGenerator class exists
+                if (typeof StoryGenerator !== 'undefined') {
+                    console.log('StoryGenerator class found');
+                    try {
+                        new StoryGenerator();
+                        console.log('StoryGenerator instantiated successfully');
+                    } catch (e) {
+                        console.error('Error instantiating StoryGenerator:', e.message);
+                    }
+                } else {
+                    console.error('StoryGenerator class not found');
+                }
+            };
+            script.onerror = function() {
+                console.error('Failed to load script.js');
+            };
+            document.head.appendChild(script);
+        } catch (e) {
+            console.error('Error loading script:', e.message);
+        }
+    </script>
+</body>
+</html>
